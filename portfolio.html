@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090a0a">
+  <title>ポートフォリオ配分計算ツール | Apex Ventures</title>
+  <style>
+    :root{--bg:#090a0a;--panel:#111313;--text:#f1f3ee;--muted:#9da39d;--line:#2a2d2b;--accent:#b9ff5a}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI","Yu Gothic UI","Hiragino Kaku Gothic ProN",sans-serif}
+    a{color:inherit;text-decoration:none}.shell{max-width:900px;margin:auto;padding:0 32px}header{height:82px;border-bottom:1px solid var(--line)}
+    nav{height:100%;display:flex;align-items:center;justify-content:space-between}.brand{font-size:14px;font-weight:800;letter-spacing:.12em}.back{color:var(--muted);font-size:13px}
+    main{padding:72px 0 100px}.eyebrow{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.16em}
+    h1{margin:14px 0 12px;font-size:clamp(38px,7vw,64px);letter-spacing:-.05em}.intro{color:var(--muted);line-height:1.8}
+    .panel{margin-top:32px;padding:28px;border:1px solid var(--line);background:var(--panel)}form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+    label{display:grid;gap:8px;color:var(--muted);font-size:13px}input{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--text);padding:13px;font:inherit}
+    button{border:1px solid var(--accent);background:var(--accent);color:#090a0a;padding:13px 18px;font:inherit;font-weight:800;cursor:pointer;grid-column:1/-1}
+    output{display:block;margin-top:24px;color:var(--accent);font-size:17px;font-weight:700;line-height:2}
+    .note,.disclaimer{color:var(--muted);font-size:12px;line-height:1.8}.disclaimer{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
+    @media(max-width:600px){.shell{padding:0 20px}main{padding-top:48px}form{grid-template-columns:1fr}.panel{padding:20px}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header><nav><a class="brand" href="index.html">APEX VENTURES</a><a class="back" href="index.html">← トップへ戻る</a></nav></header>
+    <main>
+      <span class="eyebrow">01 / CALCULATOR</span>
+      <h1>ポートフォリオ配分計算ツール</h1>
+      <p class="intro">資産クラスごとの保有額と構成比を確認します。</p>
+      <div class="panel">
+        <form id="portfolio-form">
+          <label>株式（円）<input name="stocks" type="number" min="0" step="1000" value="700000" required></label>
+          <label>債券（円）<input name="bonds" type="number" min="0" step="1000" value="200000" required></label>
+          <label>現金・その他（円）<input name="cash" type="number" min="0" step="1000" value="100000" required></label>
+          <button type="submit">配分を計算</button>
+        </form>
+        <output id="result" aria-live="polite"></output>
+        <p class="note">入力額がすべて0の場合は配分を計算できません。</p>
+      </div>
+      <p class="disclaimer">計算結果は入力額に基づく参考情報です。資産配分の推奨ではありません。</p>
+    </main>
+  </div>
+  <script>
+    const form=document.querySelector("#portfolio-form");
+    const currency=new Intl.NumberFormat("ja-JP",{style:"currency",currency:"JPY",maximumFractionDigits:0});
+    form.addEventListener("submit",event=>{
+      event.preventDefault();
+      const values=new FormData(form);
+      const assets=[["株式",Number(values.get("stocks"))],["債券",Number(values.get("bonds"))],["現金・その他",Number(values.get("cash"))]];
+      const total=assets.reduce((sum,item)=>sum+item[1],0);
+      document.querySelector("#result").textContent=total===0?"合計額が0円のため計算できません。":`合計 ${currency.format(total)}\n${assets.map(([name,value])=>`${name}: ${currency.format(value)}（${(value/total*100).toFixed(1)}%）`).join("\n")}`;
+    });
+    form.requestSubmit();
+  </script>
+</body>
+</html>
